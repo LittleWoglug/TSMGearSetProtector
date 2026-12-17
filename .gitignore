@@ -30,6 +30,3 @@ bin/
 
 ### Mac OS ###
 .DS_Store
-
-### Local Java starter (not part of the addon) ###
-/src/Main.java

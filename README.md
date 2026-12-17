@@ -44,4 +44,4 @@ The requested feature scope is to identify gear from equipment-manager sets, cur
 
 TSM's documented addon API exposes queries and other data functions; its public documentation does not describe a general action-veto hook for those workflows. Before implementing protection, verify which hooks the current TSM/game versions support. If an action cannot be safely blocked through a supported API, use an explicit warning/review workflow rather than claiming a hard block. Do not edit TSM's saved variables or assume its internal implementation is a stable integration point.
 
-The original Java starter files, if present locally, are not part of the WoW addon and are excluded from version control along with IDE-specific files.
+IDE-specific files are excluded from version control.

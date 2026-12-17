@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: TSM Gear Set Protector
+## Notes: Development scaffold only; no items or TSM actions are protected.
+## Author: Project Contributors
+## Version: 0.1.0
+## Dependencies: TradeSkillMaster
+
+TSMGearSetProtector.lua

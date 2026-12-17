@@ -6,6 +6,7 @@ An early World of Warcraft addon project. The current code is only a development
 
 - [`AGENTS.md`](AGENTS.md) contains development guidance for AI contributors.
 - [`REQUIREMENTS.md`](REQUIREMENTS.md) records the requested behavior, validation criteria, and decisions still needed.
+- [`FEASIBILITY.md`](FEASIBILITY.md) records the initial TSM integration findings and safe verification steps.
 
 ## Verified development target
 
@@ -45,8 +46,19 @@ This verifies loading and basic TSM API availability only. Do not rely on this a
 
 ## Intended feature scope and limitation
 
-The requested feature scope is to identify gear from equipment-manager sets, currently equipped gear, and a user-maintained list, then address vendor sales, TSM disenchanting, auction posting, and mailing. None of those protections is implemented yet.
+The requested feature scope is to identify gear from all of the current character's equipment-manager sets, currently equipped gear, and a user-maintained list, then address vendor sales, TSM disenchanting, auction posting, and mailing. The planned workflow is a separate addon-owned gear review screen, optionally opened by a **Review TSM Gear Group** button on the equipment-set screen if safe. It should review all of the character's sets plus the manual list, let the player edit that list, show additions/conflicts/removals, and require review before generating an import or confirming supported changes. Shared gear need not be duplicated across TSM groups: membership in any one relevant character gear group is sufficient for the intended matching. None of the screen, group workflow, import generation, or protections is implemented yet.
 
-TSM's documented addon API exposes queries and other data functions; its public documentation does not describe a general action-veto hook for those workflows. Before implementing protection, verify which hooks the current TSM/game versions support. If an action cannot be safely blocked through a supported API, use an explicit warning/review workflow rather than claiming a hard block. Do not edit TSM's saved variables or assume its internal implementation is a stable integration point.
+TSM's documented addon API exposes queries and other data functions; its public documentation does not describe a general action-veto hook or group-mutation API. TSM does document user-driven group import/export, but this does not establish that our addon can safely create the import format or synchronize existing groups. See [`FEASIBILITY.md`](FEASIBILITY.md) for evidence and outstanding in-game checks. If an action cannot be safely blocked through a supported API, use an explicit warning/review workflow rather than claiming a hard block. Do not edit TSM's saved variables or assume its internal implementation is a stable integration point.
+
+### TSM operation setup (manual fallback)
+
+Until a supported addon integration is confirmed, operation setup should be done manually in TSM:
+
+1. Create or choose the character's gear group, and review its existing items and group assignments before changing anything.
+2. Inspect operation assignments, overrides, and inherited operations for that group. Assign the intended operations in TSM and verify which ones are effective; do not assume an operation on a parent group applies as expected.
+3. If using a warehousing operation, configure its **Keep in bags** quantity as intended. A value of `1` retains one item in the bags when warehousing items to the bank; it does not restock gear or protect it from selling, destroying, posting, or mailing.
+4. For gear shared by characters, one membership in any relevant character gear group is sufficient for the planned matching. Verify that the operations effective on that group are the ones you intend.
+
+These are setup reminders, not a claim that the current scaffold synchronizes groups or protects items. Operation imports and inheritance have not been verified for this addon workflow; do not import or alter a live group based on this scaffold.
 
 IDE-specific files are excluded from version control.

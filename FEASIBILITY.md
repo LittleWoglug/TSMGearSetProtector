@@ -1,0 +1,40 @@
+# TSM group and protection feasibility
+
+**Status:** Initial documentation review only; no group synchronization, import-string generation, equipment-screen button, or item protection has been implemented or verified in game.
+
+**Checked:** 2026-12-17 against the installed WoW: Forever client and TSM addon files. The client executable reports `1.60.1.71427`; `TradeSkillMaster.toc` declares version `v4.15.13` and interface `16001` among its supported interfaces. These are local version checks, not a guarantee that every online guide is specific to these builds.
+
+## Findings
+
+| Area | Evidence | Current conclusion |
+| --- | --- | --- |
+| TSM public addon API | TSM's [public API reference](https://tradeskillmaster.github.io/TradeSkillMaster/API.html) documents areas including Groups and query functions such as `GetGroupItems` and `GetGroupPathByItem`. The documented API does not describe adding/removing group items, creating/applying operations, generating imports, or vetoing actions. | Automatic group/operation synchronization and action blocking are **not established through the published API**. This does not rule out a supported integration that TSM may separately confirm; do not substitute undocumented internals or SavedVariables edits. |
+| TSM group import/export | TSM's [Groups guide](https://support.tradeskillmaster.com/en_US/tsm-addon-documentation/tsm-addon-groups) documents an in-game Import Group flow. Its import confirmation summarizes groups, operations, and items. Export can include subgroups and operations, or exclude operations. | A user-driven import can carry group content and operations when supplied a valid TSM import string. The guide does not publish the string schema or promise that an import safely synchronizes an existing group, resolves membership conflicts as desired, or removes stale items. |
+| Shared items and single-group membership | TSM's [group membership guidance](https://support.tradeskillmaster.com/en_US/addon/why-doesnt-an-item-appear-to-be-added-to-a-group) explains that an item cannot be in multiple groups; the requested product behavior is that shared gear counts when represented in any one of the relevant character gear groups. | Do not require duplicate group membership or treat a shared item as a conflict for that reason alone. Confirm that the operations effective on whichever group contains it match the intended behavior, and do not propose removal while another character's gear sources still include it. |
+| Item-ID import | TSM's [item import instructions](https://support.tradeskillmaster.com/en_US/addon/where-can-i-find-group-imports) state that TSM 4.14+ accepts item IDs copied from Wowhead in its in-game import flow (up to 1,000 IDs). | This is a separate supported input route, not proof that a third-party addon can generate a structured group/operation import string or that pasted IDs update the intended character group. Confirm exact behavior in the installed TSM version before choosing it as a fallback. |
+| Manual operation setup | TSM's group documentation describes operations and group import/export, but the currently reviewed public addon API does not establish an API for creating or assigning operations. | Manual TSM setup instructions are the fallback until a supported addon integration is confirmed. Verify operation overrides, inherited assignments, and effective behavior in an isolated setup. A warehousing "Keep in bags" quantity is not a general item-protection mechanism. |
+| Equipment-set screen button | No target-client FrameXML/API check or in-game layout test has been completed for this specific screen. The target frame name, lifecycle, positioning, and interaction with protected/secure UI behavior remain unverified. | A button placed on the requested screen is **not yet confirmed safe or stable**. Inspect the Forever client definitions and test the layout in game before implementation; do not alter Blizzard or TSM files. |
+| Equipment-set and item identification | The installed game build is confirmed, but the relevant Forever API signatures and item-variation behavior have not yet been verified against that build. | Do not assume autocomplete, a Retail API, or a third-party set addon represents Forever behavior. Verify the exact set APIs and item identities before coding or claiming coverage. |
+| TSM action prevention | The published TSM API reference does not document a general action-veto hook. TSM group/operation configuration describes handling behavior, not a universal block against every vendor, destroy, auction, or mailing path. | No requested workflow is protected. Treat each TSM and non-TSM action path as unsupported until a supported hook is confirmed and the protected and unprotected cases are tested in the target game. |
+
+## Safe verification checklist
+
+These are investigation steps, not authorization to change the user's live TSM setup. Do not edit TSM files or SavedVariables. Do not import into or move items in a live group as an experiment.
+
+1. **Confirm the active target:** In WoW: Forever, verify the client build and interface after updates; confirm the loaded TSM version from its installed manifest. Keep this evidence with any later compatibility claim.
+2. **Verify equipment-set APIs:** Check the installed Forever API definitions for listing sets, retrieving their item identities, and observing set changes. Compare those definitions with in-game `/dump` or a disposable test character. Check empty/ignored slots and item variations; editor completion alone is not validation.
+3. **Check the screen integration point:** Inspect the current Forever UI source for the equipment-set screen actually shown in game. On a test character, prototype only an addon-owned button in a safe location and check load timing, repeated opening/reloading, layout scaling, combat behavior, and taint/protected-action errors. Do not patch Blizzard UI files.
+4. **Ask TSM about supported mutation hooks:** Request confirmation from TSM support/developers whether the installed TSM release offers a supported third-party API to add/remove group items and create/apply operations. Until they confirm it, treat public-API-only automatic sync as unavailable.
+5. **Test import behavior without touching the live group:** First make an export/backup using TSM's own UI and use a disposable profile or otherwise isolated test setup only with the user's approval. Inspect the import preview for items, groups, and operations; test duplicate/existing memberships and removal behavior. Cancel if the outcome is unclear. Never infer that import itself protects an item.
+6. **Check item-ID import separately:** In the isolated test setup, confirm whether TSM 4.15.13 accepts the intended item-ID list and how the imported IDs become group members. Verify whether quality, item level, bonus IDs, and other variants are retained or broadened.
+7. **Verify actions individually:** For vendor sales, TSM destroying/disenchanting, auction posting, and mailing, test only a safe disposable item and an unprotected control. Determine whether a supported hook prevents the action or only provides a warning. A warning must not be reported as a hard block.
+
+The current project scaffold does not perform any of these in-game tests. Until completed, the equipment-screen trigger, automatic group updates, import generation, operation setup, and all protection workflows remain unimplemented and unverified.
+
+## References
+
+- [TSM addon API](https://tradeskillmaster.github.io/TradeSkillMaster/API.html)
+- [TSM Addon: Groups](https://support.tradeskillmaster.com/en_US/tsm-addon-documentation/tsm-addon-groups)
+- [TSM item-ID import instructions](https://support.tradeskillmaster.com/en_US/addon/where-can-i-find-group-imports)
+- [WoW UI source, Forever branch](https://github.com/Gethe/wow-ui-source/tree/forever/Interface/AddOns/Blizzard_APIDocumentationGenerated)
+- [Blizzard UI Add-On Development Policy](https://us.forums.blizzard.com/en/wow/t/ui-add-on-development-policy/24534/1)

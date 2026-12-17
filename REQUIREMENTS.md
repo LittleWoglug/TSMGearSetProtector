@@ -1,6 +1,6 @@
 # TSM Gear Set Protector — requirements baseline
 
-**Status:** Draft baseline for planning; no protection behavior is implemented. The current addon is a TSM API availability scaffold only.
+**Status:** Draft baseline for planning; no protection, group review, synchronization, import-string generation, or equipment-screen button is implemented. The current addon is a TSM API availability scaffold only.
 
 ## Purpose
 
@@ -14,15 +14,30 @@ Help prevent accidental handling of gear that the player has designated as impor
 - **Workflows requested:** vendor sales, TSM disenchanting/destroying, auction posting, and mailing items.
 - These are requested goals, not claims that the APIs currently support intercepting or blocking the workflows.
 
+## Confirmed TSM group workflow
+
+- The desired TSM layout is one gear group per character, combining items from all of that character's equipment-manager sets and the manual list.
+- Currently equipped gear remains an overall requested protection source, but it is not an independent source for TSM group membership unless it also belongs to an equipment set or the manual list.
+- The preferred workflow uses a separate addon-owned gear review screen, which may be opened by a **Review TSM Gear Group** button on the equipment-set screen if that integration is safe. `/tsmgsp` may remain an alternative entry point.
+- The review screen should combine all of the current character's equipment sets with the manual list, allow the player to add and remove manual-list entries, and show each item's source. It must not edit Blizzard's equipment sets.
+- Before any import is generated or supported group changes are applied, the player should be able to review the proposed additions, existing-group conflicts, and removals. Require confirmation before moving an item from another group or removing an item that no longer belongs to any set; do not silently overwrite memberships or remove items.
+- An item shared by multiple characters does not need duplicate TSM group membership: membership in any one of the relevant characters' gear groups is sufficient for the intended matching. Do not treat the one-group limitation as a conflict solely because the item is shared. Before proposing removal, account for whether the item is still a source for another character.
+- The goal is to keep group membership and its operations aligned, with addon-assisted setup only if TSM documents and supports the required integration. If that is unavailable, provide clear instructions for the player to configure and verify the operations manually in TSM. The player accepts a clearly disclosed warning/review fallback where hard blocking is not reliable.
+- If supported automatic group updates are not feasible, offer generation of a TSM group import string as a fallback only after its format and behavior are verified. The player must be able to review and edit the gear list before generation, and importing must remain an explicit player-reviewed action in TSM. An import or group membership is not itself verified item protection.
+
+Current feasibility evidence and safe verification steps are recorded in [`FEASIBILITY.md`](FEASIBILITY.md). These decisions describe the desired workflow, not implemented behavior.
+
 ## Functional requirements
 
-1. The addon shall identify protected gear from each agreed source: selected equipment sets, currently equipped gear, and the manual list.
-2. The addon shall combine or otherwise consistently apply all enabled sources and make the reason an item matched available to the player during review.
+1. The addon shall identify protected gear from each agreed source: all equipment-manager sets for the current character, currently equipped gear, and the manual list.
+2. The addon shall combine or otherwise consistently apply all enabled sources and make the reason an item matched available on the gear review screen.
 3. For each requested workflow, the implementation shall first establish a supported, version-appropriate integration point. It shall not rely on undocumented TSM internals or edits to TSM saved variables.
 4. When a supported integration can reliably stop an operation, the addon may prevent the operation for a protected item and must leave unprotected items usable. This behavior must be verified in game for that workflow before being described as a hard block.
-5. If reliable blocking is unavailable, the addon shall not claim the workflow is protected. A warning/review fallback may be implemented only with clear disclosure of its limitations and after the user confirms that fallback is acceptable.
+5. If reliable blocking is unavailable, the addon shall not claim the workflow is protected. The user accepts a clearly disclosed warning/review fallback where technically feasible; it must not be presented as a hard block.
 6. If the addon cannot confidently determine an item's protection status, it shall not silently report the item as safe. The final behavior for an uncertain match must be decided before implementation.
 7. The addon shall not alter TSM configuration, TSM saved variables, item data, or player gear as a side effect of identifying or warning about an item.
+8. The review screen shall permit manual-list editing and player review of the proposed gear-group contents before any import string is generated or group change is confirmed.
+9. Shared gear shall count as matched when it is represented in at least one relevant character gear group; synchronization review shall not require duplicate membership and shall not propose removal while another character source still includes the item.
 
 ## Quality and compatibility requirements
 
@@ -44,12 +59,11 @@ Before a feature can be called complete:
 
 ## Decisions to resolve before implementation
 
-1. **Protection strength:** Is a clear warning/review flow acceptable where a reliable hard block is unavailable, or is hard blocking required (which may make some workflows out of scope)?
-2. **Item matching:** Does protection apply to one physical item instance, every copy of a base item, or all copies matching item level/bonus/stat variants? How should upgrades and modified items behave?
-3. **Equipment sets:** Which sets are selected, how are set changes detected, and should items remain protected when no longer equipped or assigned to a set?
-4. **Manual list:** How will players add/remove entries, and what item identity/variation information should be retained?
-5. **Action boundaries:** Does “vendor sales” mean TSM vendoring only or all vendor-selling paths? Which mailing and auction interfaces are in scope beyond TSM, if any?
-6. **Unavailable integrations:** What should happen when TSM is absent/disabled or a workflow cannot be observed? The current manifest makes TSM a required dependency; decide whether that remains appropriate for the finished product.
-7. **Configuration and feedback:** Where should source selections be configured, and how should warnings identify the matched item and the source that protects it?
+1. **Item matching:** Does protection apply to one physical item instance, every copy of a base item, or all copies matching item level/bonus/stat variants? How should upgrades and modified items behave?
+2. **Equipment-set changes:** How should the addon detect set changes, and should an item remain protected when it is no longer equipped or assigned to a set (in addition to the agreed review-before-removal behavior for TSM group membership)?
+3. **Manual list:** How will players add/remove entries, and what item identity/variation information should be retained?
+4. **Action boundaries:** Does “vendor sales” mean TSM vendoring only or all vendor-selling paths? Which mailing and auction interfaces are in scope beyond TSM, if any?
+5. **Unavailable integrations:** What should happen when TSM is absent/disabled or a workflow cannot be observed? The current manifest makes TSM a required dependency; decide whether that remains appropriate for the finished product.
+6. **Configuration and feedback:** Where should source selections be configured, and how should warnings identify the matched item and the source that protects it?
 
-Resolve these choices with the user and confirm current API support before committing to an implementation design.
+Confirm the remaining choices with the user and establish current API support before committing to an implementation design.

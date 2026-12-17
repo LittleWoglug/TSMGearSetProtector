@@ -2,6 +2,11 @@
 
 An early World of Warcraft addon project. The current code is only a development scaffold: it checks whether the public TSM addon API is available and does **not** protect items or intercept TSM actions.
 
+## Project documentation
+
+- [`AGENTS.md`](AGENTS.md) contains development guidance for AI contributors.
+- [`REQUIREMENTS.md`](REQUIREMENTS.md) records the requested behavior, validation criteria, and decisions still needed.
+
 ## Verified development target
 
 - WoW: Forever, installed at `D:\Battle.net\World of Warcraft\_forever_` (client version `1.60.1.71427`).
